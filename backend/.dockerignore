@@ -1,0 +1,6 @@
+cat << 'EOF' > backend/.dockerignore
+venv/
+__pycache__/
+*.pyc
+*.db
+EOF

@@ -1,4 +1,5 @@
-﻿import os
+﻿
+import os
 import sqlite3
 from flask import Flask, request, jsonify, render_template
 from prometheus_flask_exporter import PrometheusMetrics
@@ -14,6 +15,9 @@ def get_db():
     return conn
 
 def init_db():
+    db_dir = os.path.dirname(DB_PATH)
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
     conn = get_db()
     conn.execute("""
         CREATE TABLE IF NOT EXISTS tasks (
@@ -24,6 +28,9 @@ def init_db():
     """)
     conn.commit()
     conn.close()
+
+# Runs on module import so Gunicorn initializes the database table
+init_db()
 
 @app.route("/")
 def home():
@@ -63,5 +70,4 @@ def delete_task(task_id):
     return jsonify({"deleted": task_id}), 200
 
 if __name__ == "__main__":
-    init_db()
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000)

@@ -20,9 +20,15 @@ jobs:
       - run: python -m pytest backend
 
   docker:
-    needs: check                           # runs only if check passes
+    needs: check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v6
-      - run: docker build -t task-manager backend
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker build -t ghcr.io/charanprabaakaran/task-manager:${{ github.sha }} backend
+      - if: github.ref == 'refs/heads/main'
+        run: docker push ghcr.io/charanprabaakaran/task-manager:${{ github.sha }}
       

@@ -51,7 +51,10 @@ def get_tasks():
 @app.route("/api/tasks", methods=["POST"])
 def add_task():
     data = request.get_json()
-    title = data.get("title", "").strip()
+    title = data.get("title", "")
+    if not isinstance(title, str):
+        return jsonify({"error": "Title must be a string"}), 400
+    title = title.strip()
     if not title:
         return jsonify({"error": "Title required"}), 400
     conn = get_db()

@@ -25,3 +25,7 @@ def test_add_and_list_task(client):
 def test_empty_title_rejected(client):
     response = client.post("/api/tasks", json={"title": "   "})
     assert response.status_code == 400
+    
+def test_number_title_rejected(client):
+    response = client.post("/api/tasks", json={"title": 123})
+    assert response.status_code == 400
